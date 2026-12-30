@@ -51,6 +51,25 @@ heart, and a list such as `1,20,39` at the end of `RenderCombined` renders only 
   `torso.4dsp`. They contain XCAT surfaces and must not be published without permission.
 - Images are float32, 133 x 960 x 960. `RenderCombined` gives density line integrals in g/cm2.
 
+## Reconstruction with CONRAD
+
+`ReconstructFDK` is an ECG-gated FDK built from CONRAD's own tools, for comparison with the Python code. It takes
+raw or filtered images and writes a volume that `python -m cavarev score` reads.
+
+```bash
+phantom/run.sh cavarev.phantom.ReconstructFDK filtered release/cavarev_open_card.filtered.bin release/cavarev.matrices.bin release/phasedata_card.txt 0.9,0.25 phantom/out/card_gated.vol
+```
+
+Use `raw` with `*.images.bin` for CONRAD's cosine weighting, Parker weighting and ramp filter, and `none` instead of
+`0.9,0.25` to use all projections. On CARD, with 256^3 voxels:
+
+| Q3D | Python | CONRAD, same filtered images | CONRAD, from raw images |
+|---|---|---|---|
+| standard | 0.436 | 0.436 | 0.433 |
+| gated | 0.635 | 0.635 | 0.629 |
+
+With the same filtered images, both back-projectors agree to within one grey level.
+
 ## How it was matched to the original
 
 Rohkohl's settings are not documented. They were recovered from the original data:
