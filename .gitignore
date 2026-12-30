@@ -13,4 +13,7 @@ __pycache__/
 /phantom/lib/
 /phantom/build/
 /phantom/out/
+# 4-D spline scenes contain XCAT surfaces
+/phantom/scenes/
+*.4dsp
 /release/
