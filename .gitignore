@@ -3,3 +3,13 @@ rohkohl_original/
 *.bin
 *.zip
 .DS_Store
+
+# local checkout of https://github.com/akmaier/CONRAD (reference/dependency, not part of this repo)
+/CONRAD/
+__pycache__/
+*.egg-info/
+
+# phantom generation: local libraries, build output and generated data
+/phantom/lib/
+/phantom/build/
+/phantom/out/

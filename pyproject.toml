@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cavarev"
+version = "0.1.0"
+description = "Open re-release of the CAVAREV benchmark: readers, ECG-gated FDK and Q3D/Q4D scoring"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = ["numpy", "scipy"]
+
+[project.scripts]
+cavarev = "cavarev.__main__:main"
+
+[tool.setuptools]
+packages = ["cavarev"]
