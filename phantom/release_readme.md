@@ -1,13 +1,10 @@
 # CAVAREV open: data
 
-> **Not cleared for distribution.** These data are derived from the XCAT/NCAT phantom, and the projection
-> matrices and phase files come from the original CAVAREV data. Do not share them before the rights
-> holders have agreed. No licence has been assigned yet.
-
 Simulated rotational coronary angiography for evaluating 3-D and 4-D reconstruction, with ground truth for
-every projection. It re-creates the CAVAREV benchmark of Rohkohl et al. (*Phys. Med. Biol.* 55(10):2905, 2010,
-doi:10.1088/0031-9155/55/10/008). It uses the XCAT
-phantom (Segars et al., *Med. Phys.* 37(9):4902, 2010, doi:10.1118/1.3480985). Code: <https://github.com/akmaier/cavarev_open>
+every projection. It re-opens the CAVAREV benchmark of Rohkohl et al. (*Phys. Med. Biol.* 55(10):2905, 2010,
+doi:10.1088/0031-9155/55/10/008). It uses the XCAT phantom
+(Segars et al., *Med. Phys.* 37(9):4902, 2010, doi:10.1118/1.3480985).
+Code: <https://github.com/akmaier/cavarev_open>
 
 Two scenarios: **card** (heartbeat, breath hold at full exhale) and **cardbreath** (heartbeat and breathing).
 
@@ -55,3 +52,9 @@ deviation, so small differences between methods are not evidence that one is bet
   to the original projections. Arteries typically agree within 2 to 3 detector pixels.
 - Airways and vessels in the lungs are missing, and there is slightly too little tissue at the shoulders.
 - Projections are ideal line integrals: no noise, scatter or beam hardening.
+
+## Licence
+
+These data are licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
+<https://creativecommons.org/licenses/by/4.0/>. When using them, please cite this data set and the CAVAREV paper
+by Rohkohl et al. (2010).

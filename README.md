@@ -86,9 +86,8 @@ one grey level on the CARD data.
   `gated_fdk.m`), Q3D/Q4D.
 - Done: a regenerated XCAT phantom for both scenarios, keeping the original geometry and phase sequences, with
   vessel masks and centrelines for all 133 projections (see [phantom/](phantom/README.md)).
-- Prepared, not published: the data. They derive from XCAT and need the agreement of its rights holders.
-  [phantom/release_readme.md](phantom/release_readme.md) describes the files, reference results and known
-  differences from the 2010 data.
+- Prepared for Zenodo: the data. [phantom/release_readme.md](phantom/release_readme.md) describes the files,
+  reference results and known differences from the 2010 data.
 - Limitation: there is one anatomy and one motion pattern, as in CAVAREV and CoronARe. Scores therefore have no
   standard deviation, and small differences between methods should not be over-interpreted.
 - Open: gated FDK scores somewhat lower than published (CARD Q3D 0.57 on the original images against 0.74). The
@@ -98,3 +97,6 @@ one grey level on the CARD data.
 ## Licence
 
 Code: MIT (see `LICENSE`).
+
+Data: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This covers the released images, vessel masks,
+centrelines, matrices and phase files, not the XCAT files needed to generate them.
