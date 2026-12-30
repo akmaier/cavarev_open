@@ -1,0 +1,5 @@
+# original CAVAREV material (Rohkohl 2010): data, ground-truth archives, dissertation, talk
+rohkohl_original/
+*.bin
+*.zip
+.DS_Store
