@@ -3,12 +3,16 @@ package cavarev.phantom;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.stream.IntStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -55,6 +59,8 @@ public final class BuildVolumes {
 			for (float[] m : meshes[k])
 				for (int i = 0; i < m.length; i++) m[i] += (float) shift.getElement(i % 3);
 		}
+
+		writeCentrelines(dir.resolve("centrelines.csv.gz"), scene, meshes);
 
 		// one grid for all phases, with voxel centres at multiples of the voxel size from the iso-centre
 		int[] first = new int[3], size = new int[3];
@@ -118,6 +124,45 @@ public final class BuildVolumes {
 		}
 		context.release();
 		return out;
+	}
+
+	/** Centre and mean radius of each cross-section of the surfaces that are rendered and voxelised. */
+	private static void writeCentrelines(Path file, WholeBodyScene scene, float[][][] meshes) throws IOException {
+		try (PrintWriter w = new PrintWriter(new OutputStreamWriter(new GZIPOutputStream(Files.newOutputStream(file)), StandardCharsets.US_ASCII))) {
+			w.print("projection,vessel,point,x_mm,y_mm,z_mm,radius_mm\n");
+			for (int k = 0; k < meshes.length; k++)
+				for (int a = 0; a < meshes[k].length; a++) {
+					float[] m = meshes[k][a];
+					String name = scene.getVariants().get(a).getTitle().replaceAll("[^A-Z0-9]", "");
+					double[] last = null;
+					int point = 0;
+					for (int i = 0; i < ALONG; i++) {
+						double[] c = new double[3]; // weighted by arc length, as samples cluster at the seam
+						double length = 0, radius = 0;
+						for (int pass = 0; pass < 2; pass++) {
+							length = 0;
+							double[] sum = new double[3];
+							for (int j = 0; j < AROUND; j++) {
+								int p = 3 * (j * ALONG + i), q = 3 * ((j + 1) % AROUND * ALONG + i);
+								double e = Math.sqrt(sq(m[p] - m[q]) + sq(m[p + 1] - m[q + 1]) + sq(m[p + 2] - m[q + 2]));
+								double[] mid = {(m[p] + m[q]) / 2, (m[p + 1] + m[q + 1]) / 2, (m[p + 2] + m[q + 2]) / 2};
+								length += e;
+								if (pass == 0) for (int d = 0; d < 3; d++) sum[d] += e * mid[d];
+								else radius += e * Math.sqrt(sq(mid[0] - c[0]) + sq(mid[1] - c[1]) + sq(mid[2] - c[2]));
+							}
+							if (pass == 0) for (int d = 0; d < 3; d++) c[d] = length > 0 ? sum[d] / length : m[3 * i + d]; // ends taper to a point
+						}
+						// the spline repeats its end sections
+						if (last != null && Math.sqrt(sq(c[0] - last[0]) + sq(c[1] - last[1]) + sq(c[2] - last[2])) < 1e-3) continue;
+						last = c;
+						w.printf(Locale.ROOT, "%d,%s,%d,%.3f,%.3f,%.3f,%.3f\n", k + 1, name, point++, c[0], c[1], c[2], length > 0 ? radius / length : 0);
+					}
+				}
+		}
+	}
+
+	private static double sq(double x) {
+		return x * x;
 	}
 
 	/** Fill one closed artery into the mask and return the volume enclosed by its mesh in mm3. */

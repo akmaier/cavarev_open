@@ -18,6 +18,22 @@ longer available. This repository provides the scoring code openly; the data wil
   57(19):6193–6210, 2012. doi:[10.1088/0031-9155/57/19/6193](https://doi.org/10.1088/0031-9155/57/19/6193),
   open access: [PMC3480228](https://pmc.ncbi.nlm.nih.gov/articles/PMC3480228/) (the OpenCL renderer in
   CONRAD used to generate the projections)
+- S. Çimen, M. Unberath, A. Frangi, A. Maier. CoronARe: A Coronary Artery Reconstruction Challenge. In: *CMMI,
+  RAMBO, SWITCH 2017*, LNCS 10555, 96–104, 2017.
+  doi:[10.1007/978-3-319-67564-0_10](https://doi.org/10.1007/978-3-319-67564-0_10),
+  [open access](https://eprints.whiterose.ac.uk/145450/) (follow-up benchmark: background-free images, symbolic
+  and tomographic reconstruction, corrupted input)
+- W. P. Segars, G. Sturgeon, S. Mendonca, J. Grimes, B. M. W. Tsui. 4D XCAT phantom for multimodality imaging
+  research. *Medical Physics* 37(9):4902–4915, 2010. doi:[10.1118/1.3480985](https://doi.org/10.1118/1.3480985)
+- W. P. Segars, J. Bond, J. Frush, et al. Population of anatomically variable 4D XCAT adult phantoms for imaging
+  research and optimization. *Medical Physics* 40(4):043701, 2013.
+  doi:[10.1118/1.4794178](https://doi.org/10.1118/1.4794178)
+- W. P. Segars, A. I. Veress, G. M. Sturgeon, E. Samei. Incorporation of the Living Heart Model into the 4D XCAT
+  phantom for cardiac imaging research. *IEEE Trans. Radiat. Plasma Med. Sci.* 3(1):54–60, 2019.
+  doi:[10.1109/TRPMS.2018.2823060](https://doi.org/10.1109/TRPMS.2018.2823060)
+- E. Malin, C. Ceritoglu, E. Abadi, J. T. Ratnanather, E. Samei, W. P. Segars. Library of realistic 4D digital
+  beating heart models based on patient CT data. *Medical Physics* 52(7):e17945, 2025.
+  doi:[10.1002/mp.17945](https://doi.org/10.1002/mp.17945)
 
 ## Original data format (CAVAREV 1.0)
 
@@ -51,8 +67,9 @@ from those of the 2010 website.
 Needs Python ≥ 3.10, NumPy and SciPy. Unzip the projection data first.
 
 ```bash
+python -m cavarev filter images.bin cavarev.matrices.bin filtered.bin   # only for raw projections
 python -m cavarev fdk cavarev_card.filtered.hq.bin cavarev.matrices.bin phasedata_card.txt reco.bin --ref 0.9 --width 0.25
-python -m cavarev score reco.bin --truth truth/phase_*.bin
+python -m cavarev score reco.bin --truth truth/phase_*.vol.gz
 python -m unittest discover -s tests
 ```
 
@@ -63,13 +80,20 @@ Note on the original C++ example (`gated_fdk.cpp`): its `main()` never passes th
 it always reconstructs with phase 0 and width 1. With that corrected, it and this code agree to within
 one grey level on the CARD data.
 
-## Plan
+## Status
 
-- Done: readers for the CAVAREV 1.0 formats, an ECG-gated FDK baseline (port of the original
-  `gated_fdk.m`), and Q3D/Q4D.
-- A regenerated XCAT phantom with ground truth for all 133 motion phases (vessel masks and centrelines),
-  keeping the original geometry and heart-phase sequences.
-- Data on Zenodo; code here under the MIT licence.
+- Done: readers for the CAVAREV 1.0 formats, projection filter, ECG-gated FDK baseline (port of the original
+  `gated_fdk.m`), Q3D/Q4D.
+- Done: a regenerated XCAT phantom for both scenarios, keeping the original geometry and phase sequences, with
+  vessel masks and centrelines for all 133 projections (see [phantom/](phantom/README.md)).
+- Prepared, not published: the data. They derive from XCAT and need the agreement of its rights holders.
+  [phantom/release_readme.md](phantom/release_readme.md) describes the files, reference results and known
+  differences from the 2010 data.
+- Limitation: there is one anatomy and one motion pattern, as in CAVAREV and CoronARe. Scores therefore have no
+  standard deviation, and small differences between methods should not be over-interpreted.
+- Open: gated FDK scores somewhat lower than published (CARD Q3D 0.57 on the original images against 0.74). The
+  quality curves have the same shape (correlation 0.98). Slightly different motion likely contributes; the original
+  ground truth would be needed to settle the rest.
 
 ## Licence
 

@@ -30,9 +30,14 @@ final class Breathing {
 		return h;
 	}
 
+	/** 0 at full exhale, 1 at full inhale. */
+	static double inhaled(double phase) {
+		return PROFILE.warpTime(phase);
+	}
+
 	/** Displacement of the heart from its position at full exhale, in world coordinates (y back, z up; mm). */
 	static SimpleVector heartShift(double phase) {
-		double w = PROFILE.warpTime(phase);
+		double w = inhaled(phase);
 		return new SimpleVector(0, -CHEST * w, -DIAPHRAGM * w);
 	}
 

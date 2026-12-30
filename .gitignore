@@ -13,3 +13,4 @@ __pycache__/
 /phantom/lib/
 /phantom/build/
 /phantom/out/
+/release/

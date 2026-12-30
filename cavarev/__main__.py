@@ -1,8 +1,11 @@
-"""Command line: `python -m cavarev fdk ...` and `python -m cavarev score ...`."""
+"""Command line: `python -m cavarev filter|fdk|score ...`."""
 import argparse
+
+import numpy as np
 
 from . import (gated_fdk, gating_weights, open_projections, q3d, q4d, q_matrix,
                read_matrices, read_phases, read_volume, to_uint8, write_volume)
+from .filtering import filter_projections
 
 
 def main(argv=None):
@@ -16,6 +19,8 @@ def main(argv=None):
     f.add_argument("--no-gating", action="store_true", help="use all projections")
     f.add_argument("--size", type=int, nargs=3, default=(256, 256, 256), metavar=("X", "Y", "Z"))
     f.add_argument("--voxel", type=float, default=0.43, help="voxel size in mm")
+    r = sub.add_parser("filter", help="turn raw projections into the input of fdk")
+    r.add_argument("images"), r.add_argument("matrices"), r.add_argument("output")
     s = sub.add_parser("score", help="Q3D (one reconstruction) or Q4D (several)")
     s.add_argument("--truth", nargs="+", required=True, help="ground-truth volumes, one per phase")
     s.add_argument("recon", nargs="+")
@@ -27,6 +32,12 @@ def main(argv=None):
                         tuple(a.size), a.voxel)
         write_volume(a.output, to_uint8(vol))
         print(f"{a.output}: {(w != 0).sum()} of {len(w)} projections used")
+    elif a.cmd == "filter":
+        images = open_projections(a.images)
+        out = np.memmap(a.output, "<f4", "w+", shape=images.shape)
+        filter_projections(images, read_matrices(a.matrices), out)
+        out.flush()
+        print(f"{a.output}: {len(images)} projections filtered")
     else:
         q = q_matrix(map(read_volume, a.recon), map(read_volume, a.truth))
         if len(a.truth) != 133:

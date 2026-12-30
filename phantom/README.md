@@ -36,6 +36,13 @@ phantom/run.sh cavarev.phantom.RenderCombined phantom/scenes/ <data>/cavarev.mat
 phantom/run.sh cavarev.phantom.BuildVolumes phantom/scenes/card.4dsp <data>/cavarev.matrices.bin <data>/phasedata_card.txt none 0.25 phantom/out/truth_card/
 ```
 
+```bash
+python3 phantom/make_release.py <data>
+```
+
+The last command collects images, filtered images, ground truth and centrelines in `release/`; it needs both
+scenarios in `phantom/out` (`card.bin`, `cardbreath.bin`, `truth_card/`, `truth_cardbreath/`).
+
 For CARDBREATH, replace `none` by `<data>/phasedata_breath.txt`. A fixed heart phase such as `0` gives a static
 heart, and a list such as `1,20,39` at the end of `RenderCombined` renders only those views.
 `RenderProjections` renders the arteries alone (path length in mm), `ExportCentrelines` writes their centrelines.
@@ -53,7 +60,7 @@ Rohkohl's settings are not documented. They were recovered from the original dat
 - **Torso** (`torso_pose.properties`): registration of ribs and sternum to an FDK reconstruction of CARD.
 - **Anatomy** (`Anatomy.java`): 10 mm tissue around heart, liver and left diaphragm, body outline at the original
   XCAT size, diaphragm 8 mm higher, solid bones, gas only in the large intestine.
-- **Breathing** (`Breathing.java`): the heart moves 20 mm down and 12 mm forward, with full inhale 0.4 of a cycle
+- **Breathing** (`Breathing.java`): heart, liver, left diaphragm, stomach and spleen move 20 mm down and 12 mm forward, with full inhale 0.4 of a cycle
   after full exhale. Full exhale is at 0.3 in `phasedata_breath.txt`.
 - **Vessel contrast**: 12 times that of water, measured on CARD.
 

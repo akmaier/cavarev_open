@@ -31,6 +31,9 @@ final class CombinedRenderer extends OpenCLProjectionPhantomRenderer {
 	private static final int LAYER_PRIORITY = 9;
 	private static final int SAMPLES = 100; // per surface direction, as in the superclass
 
+	/** Organs that move with the diaphragm like the heart does. */
+	private static final String BELOW_DIAPHRAGM = ".*(LIVER|diaphragm|STOMACH|SPLEEN).*";
+
 	enum Cycle {
 		CARDIAC, BREATHING
 	}
@@ -51,6 +54,7 @@ final class CombinedRenderer extends OpenCLProjectionPhantomRenderer {
 			if (name.contains("small_intest_air")) continue; // the lumen is filled, not gas
 			if (name.matches(".*(LUNG|LIVER|diaphragm|STOMACH|SPLEEN).*")) v = Anatomy.lift(v);
 			if (name.contains("LARGE_INTEST_AIR")) v = Anatomy.grow(v, -Anatomy.BOWEL_WALL);
+			if (name.matches(BELOW_DIAPHRAGM)) v = Anatomy.breathe(v, Breathing.CHEST, Breathing.DIAPHRAGM);
 			if (name.contains("*BODY*")) v = Anatomy.scaleAxial(v, Anatomy.SKIN);
 			TimeVariantSurfaceBSpline p = SceneFile.periodic(v);
 			if (Anatomy.LAYER > 0 && name.matches(".*(Heartwall|atria-myo|\\*LIVER\\*|diaphragm).*")) {

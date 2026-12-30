@@ -13,11 +13,11 @@ import edu.stanford.rsl.conrad.geometry.splines.TimeVariantSurfaceBSpline;
  */
 final class Anatomy {
 	/** Tissue around heart, liver and left diaphragm (XCAT parameter "intv", default 10 mm). */
-	static final double LAYER = Double.parseDouble(System.getProperty("cavarev.layer", "10"));
+	static final double LAYER = 10;
 	/** Height of the diaphragm at full exhale above the position in the XCAT files. */
-	static final double LIFT = Double.parseDouble(System.getProperty("cavarev.lift", "8"));
+	static final double LIFT = 8;
 	/** Size of the body outline relative to the rib cage. */
-	static final double SKIN = Double.parseDouble(System.getProperty("cavarev.skin", "1.0256"));
+	static final double SKIN = 1.0256;
 
 	/** XCAT default for the wall of the large intestine around its gas. */
 	static final double BOWEL_WALL = 6;
@@ -75,6 +75,21 @@ final class Anatomy {
 			}
 			return pts;
 		});
+	}
+
+	/** Move a whole organ with the breathing cycle, starting from its shape at full exhale. */
+	static TimeVariantSurfaceBSpline breathe(TimeVariantSurfaceBSpline v, double forward, double down) {
+		ArrayList<SurfaceBSpline> in = v.getSplines(), out = new ArrayList<>();
+		SurfaceBSpline exhale = in.get(0);
+		for (int t = 0; t < in.size(); t++) {
+			double w = Breathing.inhaled(t / (in.size() - 1.0));
+			ArrayList<PointND> pts = new ArrayList<>();
+			for (PointND p : exhale.getControlPoints()) pts.add(new PointND(p.get(0), p.get(1) - forward * w, p.get(2) - down * w));
+			SurfaceBSpline n = new SurfaceUniformCubicBSpline(v.getTitle(), pts, exhale.getUKnots(), exhale.getVKnots());
+			n.setClockwise(exhale.isClockwise());
+			out.add(n);
+		}
+		return new TimeVariantSurfaceBSpline(out);
 	}
 
 	/** Scale a surface about its centre in the axial plane. */
