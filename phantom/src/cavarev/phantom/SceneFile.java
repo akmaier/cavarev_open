@@ -25,6 +25,29 @@ final class SceneFile {
 	static final int STATES = 26;
 	private static final int PAD = 2;
 
+	/**
+	 * Move a surface to world coordinates. CONRAD derives the orientation flag from the assumption that the
+	 * rings are stacked upwards; where that fails its renderer drops the surface, so it is set here from
+	 * the signed volume.
+	 */
+	static SurfaceBSpline place(SurfaceBSpline s, Pose pose) {
+		ArrayList<PointND> pts = new ArrayList<>();
+		for (PointND p : s.getControlPoints()) pts.add(pose.apply(p));
+		SurfaceBSpline n = new SurfaceUniformCubicBSpline(s.getTitle(), pts, s.getUKnots(), s.getVKnots());
+		n.setClockwise(Anatomy.signedVolume(n) < 0);
+		return n;
+	}
+
+	static TimeVariantSurfaceBSpline place(TimeVariantSurfaceBSpline v, Pose pose) {
+		ArrayList<SurfaceBSpline> out = new ArrayList<>();
+		for (SurfaceBSpline s : v.getSplines()) {
+			SurfaceBSpline p = place(s, pose);
+			p.setTitle(v.getTitle());
+			out.add(p);
+		}
+		return new TimeVariantSurfaceBSpline(out);
+	}
+
 	static void write(WholeBodyScene scene, Path file) throws IOException {
 		scene.prepareForSerialization();
 		Files.createDirectories(file.toAbsolutePath().getParent());
@@ -55,17 +78,17 @@ final class SceneFile {
 	 */
 	static TimeVariantSurfaceBSpline periodic(TimeVariantSurfaceBSpline v) {
 		ArrayList<SurfaceBSpline> in = v.getSplines(), out = new ArrayList<>();
-		if (in.size() != STATES + 1) throw new IllegalArgumentException(v.getTitle() + ": " + in.size() + " states");
+		int states = in.size() - 1; // the last state repeats the first
 		int n = in.get(0).getControlPoints().size();
-		double[][][] c = new double[STATES][n][3];
-		for (int t = 0; t < STATES; t++)
+		double[][][] c = new double[states][n][3];
+		for (int t = 0; t < states; t++)
 			for (int i = 0; i < n; i++)
 				for (int d = 0; d < 3; d++) c[t][i][d] = in.get(t).getControlPoints().get(i).get(d);
 		c = interpolating(c);
-		for (int t = -PAD; t <= STATES + PAD; t++) {
+		for (int t = -PAD; t <= states + PAD; t++) {
 			SurfaceBSpline s = in.get(0);
 			ArrayList<PointND> pts = new ArrayList<>();
-			for (double[] p : c[Math.floorMod(t, STATES)]) pts.add(new PointND(p.clone()));
+			for (double[] p : c[Math.floorMod(t, states)]) pts.add(new PointND(p.clone()));
 			SurfaceBSpline o = new SurfaceUniformCubicBSpline(v.getTitle(), pts, s.getUKnots(), s.getVKnots());
 			o.setClockwise(s.isClockwise());
 			out.add(o);
@@ -92,7 +115,13 @@ final class SceneFile {
 
 	/** Scene time at which a spline made by periodic() is at the given phase; state PAD is phase 0. */
 	static double parameter(double phase) {
-		return (phase * STATES + PAD) / (STATES + 2 * PAD);
+		return parameter(phase, STATES + 2 * PAD + 1);
+	}
+
+	/** The same for a padded spline with the given number of states, i.e. for any cycle length. */
+	static double parameter(double phase, int padded) {
+		int states = padded - 2 * PAD - 1;
+		return (phase * states + PAD) / (states + 2 * PAD);
 	}
 
 	/** Selects the heart phase of each projection. */

@@ -1,5 +1,6 @@
 """CAVAREV 1.0 file formats. All binary data is little-endian."""
 from dataclasses import dataclass
+import gzip
 import os
 
 import numpy as np
@@ -47,17 +48,17 @@ def open_projections(path, shape=(N_PROJ, N_ROWS, N_COLS)):
 
 
 def read_volume(path):
-    """Read an 8-bit volume in the CAVAREV 1.0 format."""
-    with open(path, "rb") as f:
+    """Read an 8-bit volume in the CAVAREV 1.0 format; `*.gz` files are decompressed."""
+    with (gzip.open if str(path).endswith(".gz") else open)(path, "rb") as f:
         raw = f.read(_HEADER.itemsize)
         if len(raw) != _HEADER.itemsize:
             raise ValueError(f"{path}: truncated header")
         h = np.frombuffer(raw, _HEADER)[0]
         nx, ny, nz = (int(s) for s in h["size"])
-        if os.path.getsize(path) != _HEADER.itemsize + nx * ny * nz:
-            raise ValueError(f"{path}: file size does not match header {nx}x{ny}x{nz}")
-        data = np.fromfile(f, "u1").reshape(nz, ny, nx)
-    return Volume(data, tuple(float(o) for o in h["origin"]), float(h["voxel"]))
+        data = np.frombuffer(f.read(), "u1")
+    if data.size != nx * ny * nz:
+        raise ValueError(f"{path}: file size does not match header {nx}x{ny}x{nz}")
+    return Volume(data.reshape(nz, ny, nx), tuple(float(o) for o in h["origin"]), float(h["voxel"]))
 
 
 def write_volume(path, vol):

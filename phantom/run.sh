@@ -36,5 +36,5 @@ main="$1"; shift
 args=()
 for a in "$@"; do [[ "$a" == */* && "$a" != /* ]] && a="$PWD/$a"; args+=("$a"); done
 cd "$conrad"
-exec "$java_home/bin/java" -Xmx6g -Djava.awt.headless=true \
+exec "$java_home/bin/java" ${JAVA_OPTS:-} -Xmx6g -Djava.awt.headless=true \
      -Djava.library.path="$build" -cp "$build/classes:$conrad/src:$cp" "$main" "${args[@]}"

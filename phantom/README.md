@@ -6,8 +6,8 @@ projection matrices, detector and heart phases.
 
 ## Setup
 
-1. Check out CONRAD to `CONRAD/` in the repository root (`master`, commit `9e93619` or later). Older
-   versions map the heart phase wrongly and do not run on Apple GPUs.
+1. Check out CONRAD to `CONRAD/` in the repository root (`master`, commit `f01f2b4` or later).
+   Older versions drop parts of the torso, map the heart phase wrongly and do not run on Apple GPUs.
 2. Java 11 or newer (`JAVA_HOME`, default is Homebrew's `openjdk@17`).
 3. On Apple Silicon, put JOCL 2.6.0 into `phantom/lib/`: `jocl`, `gluegen-rt` and their
    `natives-macosx-universal` jars from <https://jogamp.org/deployment/maven/>. CONRAD ships JOCL 2.2.4,
@@ -18,31 +18,48 @@ projection matrices, detector and heart phases.
 
 ## Use
 
+In these commands `<xcat>` is the XCAT folder and `<data>` the folder with the original CAVAREV files.
+
 ```bash
-phantom/run.sh cavarev.phantom.BuildCardScene <xcat dir> <cavarev.matrices.bin> phantom/pose.properties phantom/scenes/card.4dsp
+phantom/run.sh cavarev.phantom.BuildCardScene <xcat>/ <data>/cavarev.matrices.bin phantom/heart_pose.properties phantom/scenes/card.4dsp
 ```
 
 ```bash
-phantom/run.sh cavarev.phantom.RenderProjections phantom/scenes/card.4dsp <cavarev.matrices.bin> <phasedata_card.txt> phantom/out/card_vessel.bin
+phantom/run.sh cavarev.phantom.BuildBodyScenes <xcat>/ <data>/cavarev.matrices.bin phantom/heart_pose.properties phantom/torso_pose.properties phantom/scenes/
 ```
 
 ```bash
-phantom/run.sh cavarev.phantom.ExportCentrelines phantom/scenes/card.4dsp <cavarev.matrices.bin> phantom/out/states.csv
+phantom/run.sh cavarev.phantom.RenderCombined phantom/scenes/ <data>/cavarev.matrices.bin <data>/phasedata_card.txt none phantom/out/card.bin
 ```
 
-- The scene is a CONRAD 4-D spline file: 12 arteries (2 right, 10 left), 27 heart states, CAVAREV world
-  coordinates. The heart phase of each projection is set when rendering.
-- Projections are float32, 133 x 960 x 960, and hold the path length through the arteries in mm. There is
-  no body background yet.
+```bash
+phantom/run.sh cavarev.phantom.BuildVolumes phantom/scenes/card.4dsp <data>/cavarev.matrices.bin <data>/phasedata_card.txt none 0.25 phantom/out/truth_card/
+```
+
+For CARDBREATH, replace `none` by `<data>/phasedata_breath.txt`. A fixed heart phase such as `0` gives a static
+heart, and a list such as `1,20,39` at the end of `RenderCombined` renders only those views.
+`RenderProjections` renders the arteries alone (path length in mm), `ExportCentrelines` writes their centrelines.
+
+- Scenes are CONRAD 4-D spline files in CAVAREV world coordinates: `card.4dsp` (12 arteries), `heart.4dsp` and
+  `torso.4dsp`. They contain XCAT surfaces and must not be published without permission.
+- Images are float32, 133 x 960 x 960. `RenderCombined` gives density line integrals in g/cm2.
 
 ## How it was matched to the original
 
-Rohkohl's heart placement and artery motion are not documented. They were recovered from the original data:
+Rohkohl's settings are not documented. They were recovered from the original data:
 
-- **Pose** (`pose.properties`): registration of the artery centrelines to the CARD data.
-- **Motion**: the arteries follow the left-ventricle myocardium through CONRAD's Parzen motion field with
-  sigma 8 mm. This agreed best with the CARD images among the surfaces and widths tried.
-- **Timing**: heart phase maps linearly to the XCAT states, with state 0 at phase 0.
+- **Heart** (`heart_pose.properties`): registration of the artery centrelines to CARD. The arteries follow the
+  left-ventricle myocardium (Parzen motion field, sigma 8 mm); heart phase maps linearly to the XCAT states.
+- **Torso** (`torso_pose.properties`): registration of ribs and sternum to an FDK reconstruction of CARD.
+- **Anatomy** (`Anatomy.java`): 10 mm tissue around heart, liver and left diaphragm, body outline at the original
+  XCAT size, diaphragm 8 mm higher, solid bones, gas only in the large intestine.
+- **Breathing** (`Breathing.java`): the heart moves 20 mm down and 12 mm forward, with full inhale 0.4 of a cycle
+  after full exhale. Full exhale is at 0.3 in `phasedata_breath.txt`.
+- **Vessel contrast**: 12 times that of water, measured on CARD.
+
+- **Arms**: raised by rotating XCAT's lowered arms about the shoulders; the pose was fitted to the side views of CARD.
+
+Known differences: no airways and vessels in the lungs, slightly too little tissue at the shoulders.
 
 ## Licence
 

@@ -7,9 +7,7 @@ import java.util.ArrayList;
 import edu.stanford.rsl.conrad.geometry.motion.TimeVariantSurfaceBSplineListMotionField;
 import edu.stanford.rsl.conrad.geometry.motion.timewarp.HarmonicTimeWarper;
 import edu.stanford.rsl.conrad.geometry.motion.timewarp.TimeWarper;
-import edu.stanford.rsl.conrad.geometry.shapes.simple.PointND;
 import edu.stanford.rsl.conrad.geometry.splines.SurfaceBSpline;
-import edu.stanford.rsl.conrad.geometry.splines.SurfaceUniformCubicBSpline;
 import edu.stanford.rsl.conrad.geometry.splines.TimeVariantSurfaceBSpline;
 import edu.stanford.rsl.conrad.phantom.xcat.HeartScene;
 import edu.stanford.rsl.conrad.phantom.xcat.WholeBodyScene;
@@ -57,7 +55,7 @@ public final class BuildCardScene {
 		c.getRegistry().remove(RegKeys.XCAT_PATH); // scenes store this path; keep it out of the file
 		WholeBodyScene scene = new WholeBodyScene();
 		for (SurfaceBSpline a : arteries)
-			scene.getVariants().add(place(new TimeVariantSurfaceBSpline(a, motion, SceneFile.STATES + 1, true), pose));
+			scene.getVariants().add(SceneFile.place(new TimeVariantSurfaceBSpline(a, motion, SceneFile.STATES + 1, true), pose));
 		if (scene.getVariants().size() != 12)
 			throw new IllegalStateException("expected 12 arteries, found " + scene.getVariants().size());
 		scene.setName("CAVAREV CARD coronary arteries");
@@ -67,17 +65,5 @@ public final class BuildCardScene {
 		SceneFile.write(scene, out);
 		System.out.printf("%s: %d arteries, %.1f s%n", out, scene.getVariants().size(), (System.nanoTime() - t0) / 1e9);
 		System.exit(0); // CONRAD and JOCL leave worker threads running
-	}
-
-	private static TimeVariantSurfaceBSpline place(TimeVariantSurfaceBSpline v, Pose pose) {
-		ArrayList<SurfaceBSpline> out = new ArrayList<>();
-		for (SurfaceBSpline s : v.getSplines()) {
-			ArrayList<PointND> pts = new ArrayList<>();
-			for (PointND p : s.getControlPoints()) pts.add(pose.apply(p));
-			SurfaceBSpline n = new SurfaceUniformCubicBSpline(v.getTitle(), pts, s.getUKnots(), s.getVKnots());
-			n.setClockwise(s.isClockwise());
-			out.add(n);
-		}
-		return new TimeVariantSurfaceBSpline(out);
 	}
 }

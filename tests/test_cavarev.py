@@ -1,3 +1,4 @@
+import gzip
 import os
 import tempfile
 import unittest
@@ -5,6 +6,7 @@ import unittest
 import numpy as np
 
 import cavarev as c
+from cavarev.filtering import filter_projections, parker_weights
 
 
 def ball(n=40, voxel=1.0, r=8.0, centre=(0, 0, 0)):
@@ -69,6 +71,9 @@ class Formats(unittest.TestCase):
             self.assertEqual(raw[28:], bytes(range(24)))
             np.testing.assert_array_equal(v.data, d)
             self.assertEqual((v.origin, v.voxel), ((1, 2, 3), 0.5))
+            with gzip.open(p + ".gz", "wb") as f:
+                f.write(raw)
+            np.testing.assert_array_equal(c.read_volume(p + ".gz").data, d)
             with open(p, "ab") as f:
                 f.write(b"x")
             with self.assertRaises(ValueError):
@@ -100,6 +105,30 @@ class Backprojection(unittest.TestCase):
         z, y, x = np.unravel_index(r.data.argmax(), r.data.shape)
         got = np.array(r.origin) + [x, y, z]
         self.assertLessEqual(np.abs(got - pt[:3]).max(), 0.5)
+
+
+class Filtering(unittest.TestCase):
+    def test_opposite_rays_share_unit_weight(self):
+        delta = np.radians(10)
+        gamma = np.linspace(-0.95, 0.95, 21) * delta
+        # rays that are measured twice within the short scan
+        beta = np.linspace(0.05, 0.95, 21)[:, None] * 2 * (delta - gamma)
+        a = parker_weights(beta, gamma, delta)
+        b = parker_weights(beta + np.pi + 2 * gamma, -gamma, delta)
+        np.testing.assert_allclose(a + b, 1, atol=1e-9)
+
+    def test_filter_removes_constant_and_keeps_edges(self):
+        th = np.radians(np.linspace(0, 198, 12))
+        P = []
+        for t in th:
+            R = np.array([[-np.sin(t), np.cos(t), 0, 0], [0, 0, -1, 0],
+                          [-np.cos(t) / 800, -np.sin(t) / 800, 0, 1.0]])
+            P.append(np.array([[1.5, 0, 63.5], [0, 1.5, 63.5], [0, 0, 1]]) @ R)
+        img = np.zeros((12, 128, 128), "f4")
+        img[:, :, 60:68] = 1
+        out = filter_projections(img, np.array(P), np.zeros_like(img))
+        self.assertEqual(int(out[6, 64].argmax()) in range(60, 68), True)
+        self.assertLess(out[6, 64, 55], 0)
 
 
 if __name__ == "__main__":
