@@ -90,12 +90,9 @@ final class SceneFile {
 		return c;
 	}
 
-	/**
-	 * Spline parameter at which evaluate3DTextureInterp in bspline.cl returns the given phase of a spline
-	 * made by periodic(). The kernel reads state (t * (count + 4) - 2), and state PAD is phase 0.
-	 */
+	/** Scene time at which a spline made by periodic() is at the given phase; state PAD is phase 0. */
 	static double parameter(double phase) {
-		return (phase * STATES + PAD + 2) / (STATES + 2 * PAD + 1 + 4);
+		return (phase * STATES + PAD) / (STATES + 2 * PAD);
 	}
 
 	/** Selects the heart phase of each projection. */

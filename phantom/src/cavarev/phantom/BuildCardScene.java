@@ -35,8 +35,8 @@ public final class BuildCardScene {
 		heart.heartCycles = 1; // avoids the GUI query
 		heart.configure();
 
-		// CONRAD's own artery motion samples the heart states with a compressed, non-periodic time axis
-		// (see SceneFile.parameter), so the motion field is set up here with corrected timing.
+		// HeartScene moves the arteries with all heart surfaces and an open time axis. Here a selected
+		// surface drives them, and the cardiac cycle is closed.
 		// Driving surface and smoothing width were chosen by comparison with the original CARD images.
 		double sigma = args.length > 4 ? Double.parseDouble(args[4]) : 8;
 		String driver = args.length > 5 ? args[5] : "Left-ventricle-myo";

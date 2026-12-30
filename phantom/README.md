@@ -6,8 +6,8 @@ projection matrices, detector and heart phases.
 
 ## Setup
 
-1. Check out CONRAD to `CONRAD/` in the repository root and apply the fixes:
-   `git -C CONRAD apply ../phantom/conrad.patch`
+1. Check out CONRAD to `CONRAD/` in the repository root (`master`, commit `9e93619` or later). Older
+   versions map the heart phase wrongly and do not run on Apple GPUs.
 2. Java 11 or newer (`JAVA_HOME`, default is Homebrew's `openjdk@17`).
 3. On Apple Silicon, put JOCL 2.6.0 into `phantom/lib/`: `jocl`, `gluegen-rt` and their
    `natives-macosx-universal` jars from <https://jogamp.org/deployment/maven/>. CONRAD ships JOCL 2.2.4,
@@ -43,9 +43,6 @@ Rohkohl's heart placement and artery motion are not documented. They were recove
 - **Motion**: the arteries follow the left-ventricle myocardium through CONRAD's Parzen motion field with
   sigma 8 mm. This agreed best with the CARD images among the surfaces and widths tried.
 - **Timing**: heart phase maps linearly to the XCAT states, with state 0 at phase 0.
-
-CONRAD's spline kernel (`evaluate3DTextureInterp`) reads heart state `31 t - 2` instead of `26 t` for a
-27-state scene and does not close the cycle. `SceneFile` corrects for this; CONRAD itself is unchanged there.
 
 ## Licence
 
