@@ -4,7 +4,7 @@ Simulated rotational coronary angiography for evaluating 3-D and 4-D reconstruct
 every projection. It re-opens the CAVAREV benchmark of Rohkohl et al. (*Phys. Med. Biol.* 55(10):2905, 2010,
 doi:10.1088/0031-9155/55/10/008). It uses the XCAT phantom
 (Segars et al., *Med. Phys.* 37(9):4902, 2010, doi:10.1118/1.3480985).
-Code: <https://github.com/akmaier/cavarev_open>
+This data set: doi:[10.5281/zenodo.25806509](https://doi.org/10.5281/zenodo.25806509). Code: <https://github.com/akmaier/cavarev_open>
 
 Two scenarios: **card** (heartbeat, breath hold at full exhale) and **cardbreath** (heartbeat and breathing).
 
@@ -56,5 +56,10 @@ deviation, so small differences between methods are not evidence that one is bet
 ## Licence
 
 These data are licensed under the Creative Commons Attribution 4.0 International licence (CC BY 4.0):
-<https://creativecommons.org/licenses/by/4.0/>. When using them, please cite this data set and the CAVAREV paper
-by Rohkohl et al. (2010).
+<https://creativecommons.org/licenses/by/4.0/>. When using them, please cite both:
+
+- A. Maier. CAVAREV open: simulated rotational coronary angiography with 4-D ground truth. Zenodo, 2026.
+  doi:[10.5281/zenodo.25806509](https://doi.org/10.5281/zenodo.25806509)
+- C. Rohkohl, G. Lauritsch, A. Keil, J. Hornegger. CAVAREV — an open platform for evaluating 3D and 4D cardiac
+  vasculature reconstruction. *Physics in Medicine and Biology* 55(10):2905, 2010.
+  doi:[10.1088/0031-9155/55/10/008](https://doi.org/10.1088/0031-9155/55/10/008)

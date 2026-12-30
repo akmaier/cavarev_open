@@ -3,7 +3,8 @@
 An open re-release of **CAVAREV** (CArdiac VAsculature Reconstruction EValuation), the benchmark for
 3-D and 4-D reconstruction of the coronary arteries from rotational C-arm angiography introduced by
 Rohkohl et al. in 2010. The original platform at www.cavarev.com, including its online evaluation, is no
-longer available. This repository provides the scoring code openly; the data will be published on Zenodo.
+longer available. This repository provides the scoring code openly; the data are on Zenodo:
+doi:[10.5281/zenodo.25806509](https://doi.org/10.5281/zenodo.25806509).
 
 ## References
 
@@ -86,7 +87,7 @@ one grey level on the CARD data.
   `gated_fdk.m`), Q3D/Q4D.
 - Done: a regenerated XCAT phantom for both scenarios, keeping the original geometry and phase sequences, with
   vessel masks and centrelines for all 133 projections (see [phantom/](phantom/README.md)).
-- Prepared for Zenodo: the data. [phantom/release_readme.md](phantom/release_readme.md) describes the files,
+- Data: doi:[10.5281/zenodo.25806509](https://doi.org/10.5281/zenodo.25806509). [phantom/release_readme.md](phantom/release_readme.md) describes the files,
   reference results and known differences from the 2010 data.
 - Limitation: there is one anatomy and one motion pattern, as in CAVAREV and CoronARe. Scores therefore have no
   standard deviation, and small differences between methods should not be over-interpreted.
