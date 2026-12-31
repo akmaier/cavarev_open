@@ -6,6 +6,23 @@ Rohkohl et al. in 2010. The original platform at www.cavarev.com, including its 
 longer available. This repository provides the scoring code openly; the data are on Zenodo:
 doi:[10.5281/zenodo.25806509](https://doi.org/10.5281/zenodo.25806509).
 
+## What it shows
+
+A C-arm rotates around the patient once and takes 133 X-ray images while the heart beats. From these images, a
+method has to reconstruct the coronary arteries in 3-D, or in 4-D over the heartbeat.
+
+![Simulated X-ray images during the C-arm rotation, with heartbeat only and with heartbeat and breathing](docs/images/projections.gif)
+
+*The input: simulated projections of the two scenarios, CARD (heartbeat) and CARDBREATH (heartbeat and breathing).*
+
+| ![Coronary arteries moving over one heartbeat](docs/images/beating_tree.gif) | The arteries move by about a centimetre during each heartbeat. Because this is a simulation, their exact position is known for every single image. This is the ground truth.<br><br>The benchmark compares a reconstruction with it and gives one number between 0 (no overlap) and 1 (perfect): [Q3D or Q4D](#metric). |
+|---|---|
+
+![Reconstruction from all projections, ECG-gated reconstruction, and ground truth](docs/images/reconstructions.png)
+
+*Why motion matters: using all images blurs the arteries (left). Using only images from a similar heart phase is
+sharper but leaves streaks (middle). Maximum intensity projections of the CARD scenario; the right image is the ground truth.*
+
 ## References
 
 - C. Rohkohl, G. Lauritsch, A. Keil, J. Hornegger. CAVAREV — an open platform for evaluating 3D and 4D
