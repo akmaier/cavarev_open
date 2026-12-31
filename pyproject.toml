@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cavarev"
-version = "0.1.0"
+version = "1.0.0"
 description = "Open re-release of the CAVAREV benchmark: readers, ECG-gated FDK and Q3D/Q4D scoring"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
